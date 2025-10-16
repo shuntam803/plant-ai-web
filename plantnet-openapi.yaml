@@ -1,0 +1,1381 @@
+openapi: 3.0.1
+info:
+  title: My Pl@ntNet API
+  description: 開発者向け API サービス
+  version: 2.2.2
+servers:
+- url: https://my-api.plantnet.org/
+tags: []
+paths:
+  /v2/_status:
+    get:
+      tags:
+      - my-api
+      summary: API の稼働状況を確認
+      description: My Pl@ntNet API とインフラの現在の稼働状況を返します
+      operationId: getV2_status
+      responses:
+        '200':
+          description: 成功。すべてのシステムが稼働しています
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Model1'
+        '500':
+          description: サーバー内部エラー。インフラストラクチャの一部が停止しています
+          content: {}
+  /v2/languages:
+    get:
+      tags:
+      - my-api
+      summary: 言語サービス
+      description: 利用可能な言語一覧を取得します (ISO 639-1)
+      operationId: getV2Languages
+      parameters:
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/LanguagesList'
+        '400':
+          description: 不正なリクエスト
+          content: {}
+        '401':
+          description: 認証エラー
+          content: {}
+        '429':
+          description: リクエスト過多
+          content: {}
+        '500':
+          description: サーバー内部エラー
+          content: {}
+  /v2/projects:
+    get:
+      tags:
+      - my-api
+      summary: プロジェクトサービス
+      description: 識別に利用できるプロジェクト一覧を取得します
+      operationId: getV2Projects
+      parameters:
+      - name: lang
+        in: query
+        description: '国際化コード（既定: en）'
+        schema:
+          type: string
+          default: en
+          enum:
+          - en
+          - fr
+          - es
+          - pt
+          - de
+          - it
+          - ar
+          - cs
+          - nl
+          - sk
+          - zh
+          - ru
+          - tr
+          - pl
+          - uk
+          - he
+          - el
+          - fi
+          - id
+          - ms
+          - ca
+          - ja
+          - hu
+          - hr
+          - da
+          - ro
+          - bg
+          - nb
+          - sl
+          - sv
+          - et
+          - eu
+          - ur
+          - ml
+          - cy
+          - ku
+          - gl
+          - eo
+          - sat
+          - zh-tw
+          - pt-br
+          - hi
+          - de-at
+          - sr
+          - zh-hant
+          - bn
+          - fa
+          - be
+          - oc
+          - lt
+          - en-au
+          - br
+      - name: lat
+        in: query
+        description: 緯度（WGS84 の 10 進度）：位置情報に基づいてプロジェクトをフィルタ・並び替え
+        schema:
+          maximum: 90
+          minimum: -90
+          type: number
+      - name: lon
+        in: query
+        description: 経度（WGS84 の 10 進度）：位置情報に基づいてプロジェクトをフィルタ・並び替え
+        schema:
+          maximum: 180
+          minimum: -180
+          type: number
+      - name: type
+        in: query
+        description: プロジェクト種別
+        schema:
+          type: string
+          default: kt
+          enum:
+          - kt
+          - legacy
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ProjectsList'
+        '400':
+          description: 不正なリクエスト
+          content: {}
+        '401':
+          description: 認証エラー
+          content: {}
+        '404':
+          description: プロジェクトが見つかりません
+          content: {}
+        '414':
+          description: URI が長すぎます
+          content: {}
+        '429':
+          description: リクエスト過多
+          content: {}
+        '500':
+          description: サーバー内部エラー
+          content: {}
+  /v2/quota:
+    get:
+      tags:
+      - my-api
+      summary: クォータ消費状況を確認
+      description: 指定日のリクエスト数と残りクォータを返します
+      operationId: getV2Quota
+      parameters:
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Model2'
+  /v2/species:
+    get:
+      tags:
+      - my-api
+      summary: 種リストサービス
+      description: 識別可能な種の一覧を取得します
+      operationId: getV2Species
+      parameters:
+      - name: lang
+        in: query
+        description: '国際化コード（既定: en）'
+        schema:
+          type: string
+          default: en
+          enum:
+          - en
+          - fr
+          - es
+          - pt
+          - de
+          - it
+          - ar
+          - cs
+          - nl
+          - sk
+          - zh
+          - ru
+          - tr
+          - pl
+          - uk
+          - he
+          - el
+          - fi
+          - id
+          - ms
+          - ca
+          - ja
+          - hu
+          - hr
+          - da
+          - ro
+          - bg
+          - nb
+          - sl
+          - sv
+          - et
+          - eu
+          - ur
+          - ml
+          - cy
+          - ku
+          - gl
+          - eo
+          - sat
+          - zh-tw
+          - pt-br
+          - hi
+          - de-at
+          - sr
+          - zh-hant
+          - bn
+          - fa
+          - be
+          - oc
+          - lt
+          - en-au
+          - br
+      - name: type
+        in: query
+        description: プロジェクト種別
+        schema:
+          type: string
+          default: kt
+          enum:
+          - kt
+          - legacy
+      - name: pageSize
+        in: query
+        description: 1 ページ当たりの件数。「page」と併せて指定します。空文字を設定するとページネーションを無効化します
+        schema:
+          type: string
+          default: '100'
+      - name: page
+        in: query
+        description: ページ番号（1 開始）。「pageSize」と併せて指定します。空文字でページネーションを無効化します
+        schema:
+          type: string
+          default: '1'
+      - name: prefix
+        in: query
+        description: 指定したプレフィックスで始まる種だけを返します
+        schema:
+          type: string
+          default: 'null'
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SpeciesList'
+        '400':
+          description: 不正なリクエスト
+          content: {}
+        '401':
+          description: 認証エラー
+          content: {}
+        '404':
+          description: 種が見つかりません
+          content: {}
+        '414':
+          description: URI が長すぎます
+          content: {}
+        '429':
+          description: リクエスト過多
+          content: {}
+        '500':
+          description: サーバー内部エラー
+          content: {}
+  /v2/subscription:
+    get:
+      tags:
+      - my-api
+      summary: サブスクリプションの状態と詳細を確認
+      description: アカウントの状態・詳細・統計を返します
+      operationId: getV2Subscription
+      parameters:
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Model4'
+  /v2/identify/{project}:
+    get:
+      tags:
+      - my-api
+      summary: 識別サービス
+      description: 植物識別を行うサービスです（1 リクエスト = 1 個体）
+      operationId: getV2IdentifyProject
+      parameters:
+      - name: project
+        in: path
+        description: 植物を検索する参照プロジェクト（利用可能なプロジェクト名、または最適な結果を得るために "all" を指定します）
+        required: true
+        schema:
+          type: string
+          default: all
+      - name: images
+        in: query
+        description: 画像 URL（同一個体を撮影したものに限る）[最大 5 枚]
+        required: true
+        style: form
+        explode: true
+        schema:
+          maxItems: 5
+          minItems: 1
+          type: array
+          items:
+            type: string
+            x-format:
+              uri:
+                scheme:
+                - http
+                - https
+          x-constraint:
+            single: true
+        x-constraint:
+          single: true
+      - name: organs
+        in: query
+        description: 画像に対応する器官（leaf、flower、fruit、bark、auto のいずれかを含む必要があります。habit や
+          other も指定可能）。最大 5 件で、画像枚数と同数である必要があります
+        style: form
+        explode: true
+        schema:
+          maxItems: 5
+          minItems: 1
+          type: array
+          items:
+            type: string
+            enum:
+            - leaf
+            - flower
+            - fruit
+            - bark
+            - auto
+          x-constraint:
+            single: true
+        x-constraint:
+          single: true
+      - name: include-related-images
+        in: query
+        description: true の場合、各候補種について最も類似した画像を返します
+        schema:
+          type: boolean
+          default: false
+      - name: no-reject
+        in: query
+        description: 拒否クラスにヒットした場合でも「結果なし」を返さない
+        schema:
+          type: boolean
+          default: false
+      - name: nb-results
+        in: query
+        description: 識別結果として返す種の最大数（多いほど応答時間が長くなります）
+        schema:
+          minimum: 1
+          type: integer
+          default: 10
+      - name: lang
+        in: query
+        description: '国際化コード（既定: en）'
+        schema:
+          type: string
+          default: en
+          enum:
+          - en
+          - fr
+          - es
+          - pt
+          - de
+          - it
+          - ar
+          - cs
+          - nl
+          - sk
+          - zh
+          - ru
+          - tr
+          - pl
+          - uk
+          - he
+          - el
+          - fi
+          - id
+          - ms
+          - ca
+          - ja
+          - hu
+          - hr
+          - da
+          - ro
+          - bg
+          - nb
+          - sl
+          - sv
+          - et
+          - eu
+          - ur
+          - ml
+          - cy
+          - ku
+          - gl
+          - eo
+          - sat
+          - zh-tw
+          - pt-br
+          - hi
+          - de-at
+          - sr
+          - zh-hant
+          - bn
+          - fa
+          - be
+          - oc
+          - lt
+          - en-au
+          - br
+      - name: type
+        in: query
+        description: モデル種別。「kt」は新しい POWO / WGSRPD ベースのフローラと識別エンジン（2023+）向け、「legacy」は旧フローラと識別エンジン（2022）向けです
+        schema:
+          type: string
+          enum:
+          - kt
+          - legacy
+      - name: detailed
+        in: query
+        description: true の場合、種以外（科・属など）の予測結果も返します（低速になります）
+        schema:
+          type: boolean
+          default: false
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      - name: authenix-access-token
+        in: query
+        description: Authenix アクセストークン。Authenix は代替認証方式です。特別な理由がなければ api-key を使用してください。
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/IdentificationResult'
+        '400':
+          description: 不正なリクエスト
+          content: {}
+        '401':
+          description: 認証エラー
+          content: {}
+        '404':
+          description: 種が見つかりません
+          content: {}
+        '414':
+          description: URI が長すぎます
+          content: {}
+        '429':
+          description: リクエスト過多
+          content: {}
+        '500':
+          description: サーバー内部エラー
+          content: {}
+      deprecated: true
+    post:
+      tags:
+      - my-api
+      summary: 識別サービス
+      description: '植物識別を行うサービスです（1 リクエスト = 1 個体）<br>対応 MIME: image/jpeg または image/png<br>最大
+        POST サイズ: 52,428,800 バイト'
+      operationId: postV2IdentifyProject
+      parameters:
+      - name: project
+        in: path
+        description: 植物を検索する参照プロジェクト（利用可能なプロジェクト名、または最適な結果を得るために "all" を指定します）
+        required: true
+        schema:
+          type: string
+          default: all
+      - name: include-related-images
+        in: query
+        description: true の場合、各候補種について最も類似した画像を返します
+        schema:
+          type: boolean
+          default: false
+      - name: no-reject
+        in: query
+        description: 拒否クラスにヒットした場合でも「結果なし」を返さない
+        schema:
+          type: boolean
+          default: false
+      - name: nb-results
+        in: query
+        description: 識別結果として返す種の最大数（多いほど応答時間が長くなります）
+        schema:
+          minimum: 1
+          type: integer
+          default: 10
+      - name: lang
+        in: query
+        description: '国際化コード（既定: en）'
+        schema:
+          type: string
+          default: en
+          enum:
+          - en
+          - fr
+          - es
+          - pt
+          - de
+          - it
+          - ar
+          - cs
+          - nl
+          - sk
+          - zh
+          - ru
+          - tr
+          - pl
+          - uk
+          - he
+          - el
+          - fi
+          - id
+          - ms
+          - ca
+          - ja
+          - hu
+          - hr
+          - da
+          - ro
+          - bg
+          - nb
+          - sl
+          - sv
+          - et
+          - eu
+          - ur
+          - ml
+          - cy
+          - ku
+          - gl
+          - eo
+          - sat
+          - zh-tw
+          - pt-br
+          - hi
+          - de-at
+          - sr
+          - zh-hant
+          - bn
+          - fa
+          - be
+          - oc
+          - lt
+          - en-au
+          - br
+      - name: type
+        in: query
+        description: モデル種別。「kt」は新しい POWO / WGSRPD ベースのフローラと識別エンジン（2023+）向け、「legacy」は旧フローラと識別エンジン（2022）向けです
+        schema:
+          type: string
+          enum:
+          - kt
+          - legacy
+      - name: detailed
+        in: query
+        description: true の場合、種以外（科・属など）の予測結果も返します（低速になります）
+        schema:
+          type: boolean
+          default: false
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      - name: authenix-access-token
+        in: query
+        description: Authenix アクセストークン。Authenix は代替認証方式です。特別な理由がなければ api-key を使用してください。
+        schema:
+          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - images
+              type: object
+              properties:
+                images:
+                  minItems: 1
+                  type: array
+                  description: 画像（同一個体を撮影したものに限る）[最大 5 枚]
+                  items:
+                    type: string
+                    x-meta:
+                      swaggerType: file
+                  x-constraint:
+                    single: true
+                organs:
+                  minItems: 1
+                  type: array
+                  description: 画像に対応する器官（leaf、flower、fruit、bark、auto のいずれかを含む必要があります。habit
+                    や other も指定可能）。最大 5 件で、画像枚数と同数である必要があります
+                  items:
+                    type: string
+                    enum:
+                    - leaf
+                    - flower
+                    - fruit
+                    - bark
+                    - auto
+                  x-constraint:
+                    single: true
+        required: true
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/IdentificationResult'
+        '400':
+          description: 不正なリクエスト
+          content: {}
+        '401':
+          description: 認証エラー
+          content: {}
+        '404':
+          description: 種が見つかりません
+          content: {}
+        '413':
+          description: リクエストペイロードが大きすぎます
+          content: {}
+        '414':
+          description: URI が長すぎます
+          content: {}
+        '415':
+          description: サポートされていないメディアタイプ
+          content: {}
+        '429':
+          description: リクエスト過多
+          content: {}
+        '500':
+          description: サーバー内部エラー
+          content: {}
+  /v2/quota/daily:
+    get:
+      tags:
+      - my-api
+      summary: クォータ消費状況を確認
+      description: 指定日のリクエスト数と残りクォータを返します
+      operationId: getV2QuotaDaily
+      parameters:
+      - name: day
+        in: query
+        description: YYYY-MM-DD 形式の日付
+        schema:
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+          type: string
+          default: 2025-10-13
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Model13'
+  /v2/quota/history:
+    get:
+      tags:
+      - my-api
+      summary: クォータ消費履歴を確認
+      description: 指定年における日別リクエスト数を返します
+      operationId: getV2QuotaHistory
+      parameters:
+      - name: year
+        in: query
+        description: YYYY 形式の年
+        schema:
+          pattern: ^[0-9]{4}$
+          type: string
+          default: '2025'
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Model15'
+  /v2/projects/{project}/species:
+    get:
+      tags:
+      - my-api
+      summary: プロジェクト別種リストサービス
+      description: 指定したプロジェクトで識別可能な種の一覧を取得します
+      operationId: getV2ProjectsProjectSpecies
+      parameters:
+      - name: project
+        in: path
+        description: 種リストを取得する対象プロジェクト
+        required: true
+        schema:
+          type: string
+          default: k-southwestern-europe
+      - name: lang
+        in: query
+        description: '国際化コード（既定: en）'
+        schema:
+          type: string
+          default: en
+          enum:
+          - en
+          - fr
+          - es
+          - pt
+          - de
+          - it
+          - ar
+          - cs
+          - nl
+          - sk
+          - zh
+          - ru
+          - tr
+          - pl
+          - uk
+          - he
+          - el
+          - fi
+          - id
+          - ms
+          - ca
+          - ja
+          - hu
+          - hr
+          - da
+          - ro
+          - bg
+          - nb
+          - sl
+          - sv
+          - et
+          - eu
+          - ur
+          - ml
+          - cy
+          - ku
+          - gl
+          - eo
+          - sat
+          - zh-tw
+          - pt-br
+          - hi
+          - de-at
+          - sr
+          - zh-hant
+          - bn
+          - fa
+          - be
+          - oc
+          - lt
+          - en-au
+          - br
+      - name: pageSize
+        in: query
+        description: 1 ページ当たりの件数。「page」と併せて指定します。空文字を設定するとページネーションを無効化します
+        schema:
+          type: string
+          default: '100'
+      - name: page
+        in: query
+        description: ページ番号（1 開始）。「pageSize」と併せて指定します。空文字でページネーションを無効化します
+        schema:
+          type: string
+          default: '1'
+      - name: prefix
+        in: query
+        description: 指定したプレフィックスで始まる種だけを返します
+        schema:
+          type: string
+          default: 'null'
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SpeciesList'
+        '400':
+          description: 不正なリクエスト
+          content: {}
+        '401':
+          description: 認証エラー
+          content: {}
+        '404':
+          description: 種が見つかりません
+          content: {}
+        '414':
+          description: URI が長すぎます
+          content: {}
+        '429':
+          description: リクエスト過多
+          content: {}
+        '500':
+          description: サーバー内部エラー
+          content: {}
+  /v2/projects/a/species/align:
+    get:
+      tags:
+      - my-api
+      summary: プロジェクト別の種名整合サービス
+      description: 特定の Pl@ntNet 分類リファレンス上で種名を正規化します
+      operationId: getV2ProjectsIdSpeciesAlign
+      parameters:
+      - name: name
+        in: query
+        description: 整合対象の種名
+        required: true
+        schema:
+          type: string
+      - name: authorship
+        in: query
+        description: 種名に著者名が含まれる場合は true を指定します
+        schema:
+          type: boolean
+          default: true
+      - name: synonyms
+        in: query
+        description: 受容名に加えて同義語も検索する場合は true を指定します
+        schema:
+          type: boolean
+          default: false
+      - name: fuzzy
+        in: query
+        description: 曖昧検索を行う場合は true を指定します
+        schema:
+          type: boolean
+          default: false
+      - name: api-key
+        in: query
+        description: あなたのプライベート API キー
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            '*/*':
+              schema:
+                type: string
+        '400':
+          description: 不正なリクエスト
+          content: {}
+        '401':
+          description: 認証エラー
+          content: {}
+        '404':
+          description: 種が見つかりません
+          content: {}
+        '414':
+          description: URI が長すぎます
+          content: {}
+        '429':
+          description: リクエスト過多
+          content: {}
+        '500':
+          description: サーバー内部エラー
+          content: {}
+components:
+  schemas:
+    Model1:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/Status'
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        speciesCount:
+          type: number
+    Model2:
+      type: object
+      properties:
+        quota:
+          $ref: '#/components/schemas/Quota'
+    Species:
+      type: object
+      properties:
+        id:
+          type: string
+        scientificNameWithoutAuthor:
+          type: string
+        scientificNameAuthorship:
+          type: string
+        gbifId:
+          type: number
+        powoId:
+          type: string
+        iucnCategory:
+          type: string
+        commonNames:
+          $ref: '#/components/schemas/CommonNames'
+        genus:
+          type: string
+        family:
+          type: string
+    Model3:
+      type: object
+      properties:
+        period:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        status:
+          type: string
+        count:
+          $ref: '#/components/schemas/Count'
+        aboveQuota:
+          $ref: '#/components/schemas/AboveQuota'
+        discount:
+          type: boolean
+    Model4:
+      type: object
+      properties:
+        account:
+          $ref: '#/components/schemas/Account'
+        contract:
+          $ref: '#/components/schemas/Contract'
+        history:
+          $ref: '#/components/schemas/History'
+        billing:
+          $ref: '#/components/schemas/Billing'
+        security:
+          $ref: '#/components/schemas/Security'
+    Genus:
+      type: object
+      properties:
+        scientificNameWithoutAuthor:
+          type: string
+        scientificNameAuthorship:
+          type: string
+        scientificName:
+          type: string
+    Family:
+      type: object
+      properties:
+        scientificNameWithoutAuthor:
+          type: string
+        scientificNameAuthorship:
+          type: string
+        scientificName:
+          type: string
+    Model5:
+      type: object
+      properties:
+        scientificNameWithoutAuthor:
+          type: string
+        scientificNameAuthorship:
+          type: string
+        scientificName:
+          type: string
+        genus:
+          $ref: '#/components/schemas/Genus'
+        family:
+          $ref: '#/components/schemas/Family'
+        commonNames:
+          $ref: '#/components/schemas/CommonNames'
+    Image:
+      type: object
+      properties:
+        organ:
+          type: string
+        author:
+          type: string
+        license:
+          type: string
+        date:
+          $ref: '#/components/schemas/Date'
+        citation:
+          type: string
+        url:
+          $ref: '#/components/schemas/Url'
+    Images:
+      type: array
+      items:
+        $ref: '#/components/schemas/Image'
+    Result:
+      type: object
+      properties:
+        score:
+          type: number
+        species:
+          $ref: '#/components/schemas/Model5'
+        images:
+          $ref: '#/components/schemas/Images'
+        gbif:
+          $ref: '#/components/schemas/Gbif'
+        powo:
+          $ref: '#/components/schemas/Powo'
+        iucn:
+          $ref: '#/components/schemas/Iucn'
+    Model6:
+      type: object
+      properties:
+        image:
+          type: string
+        filename:
+          type: string
+        organ:
+          type: string
+        score:
+          type: number
+    Model7:
+      type: object
+      properties:
+        score:
+          type: number
+        genus:
+          $ref: '#/components/schemas/Genus2'
+        gbif:
+          $ref: '#/components/schemas/Gbif'
+        images:
+          $ref: '#/components/schemas/Images'
+    Model8:
+      type: array
+      items:
+        $ref: '#/components/schemas/Model7'
+    Model9:
+      type: object
+      properties:
+        scientificName:
+          type: string
+        commonNames:
+          $ref: '#/components/schemas/CommonNames'
+    Model10:
+      type: object
+      properties:
+        score:
+          type: number
+        family:
+          $ref: '#/components/schemas/Model9'
+        gbif:
+          $ref: '#/components/schemas/Gbif'
+        images:
+          $ref: '#/components/schemas/Images'
+    Model11:
+      type: array
+      items:
+        $ref: '#/components/schemas/Model10'
+    Model12:
+      type: object
+      properties:
+        identify:
+          $ref: '#/components/schemas/Identify'
+    Model13:
+      type: object
+      properties:
+        day:
+          type: string
+        quota:
+          $ref: '#/components/schemas/Model12'
+    Model14:
+      type: array
+      items:
+        $ref: '#/components/schemas/Model13'
+    Model15:
+      type: array
+      items:
+        $ref: '#/components/schemas/Model13'
+    Status:
+      type: string
+      enum:
+      - ok
+    LanguagesList:
+      type: array
+      items:
+        type: string
+    ProjectsList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Project'
+    Quota:
+      type: object
+    CommonNames:
+      type: array
+      items:
+        type: string
+    SpeciesList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Species'
+    Name:
+      type: object
+      properties:
+        first:
+          type: string
+        last:
+          type: string
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        name:
+          $ref: '#/components/schemas/Name'
+        created:
+          type: string
+    Contract:
+      type: object
+      properties:
+        plan:
+          type: string
+        status:
+          type: string
+        firstSignatureDate:
+          type: string
+        latestSignatureDate:
+          type: string
+        nextSignatureDate:
+          type: string
+        indicativeYearlyQuota:
+          type: number
+        currency:
+          type: string
+    Count:
+      type: object
+      properties:
+        identify:
+          type: number
+    AboveQuota:
+      type: object
+      properties:
+        identify:
+          type: number
+    History:
+      type: array
+      items:
+        $ref: '#/components/schemas/Model3'
+    Billing:
+      type: object
+      properties:
+        nextDueDate:
+          type: string
+        estimatedAmount:
+          type: number
+    Ips:
+      type: array
+      items:
+        type: string
+    Domains:
+      type: array
+      items:
+        type: string
+    Security:
+      type: object
+      properties:
+        exposeKey:
+          type: boolean
+        ips:
+          $ref: '#/components/schemas/Ips'
+        domains:
+          $ref: '#/components/schemas/Domains'
+    Images2:
+      type: array
+      items:
+        type: string
+    Organs:
+      type: array
+      items:
+        type: string
+    Query:
+      type: object
+      properties:
+        project:
+          type: string
+        images:
+          $ref: '#/components/schemas/Images2'
+        organs:
+          $ref: '#/components/schemas/Organs'
+        includeRelatedImages:
+          type: boolean
+        noReject:
+          type: boolean
+        type:
+          type: string
+    Date:
+      type: object
+      properties:
+        timestamp:
+          type: number
+        string:
+          type: string
+    Url:
+      type: object
+      properties:
+        o:
+          type: string
+        m:
+          type: string
+        s:
+          type: string
+    Gbif:
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          type: number
+    Powo:
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          type: string
+    Iucn:
+      required:
+      - category
+      - id
+      type: object
+      properties:
+        id:
+          type: string
+        category:
+          type: string
+    Results:
+      type: array
+      items:
+        $ref: '#/components/schemas/Result'
+    PredictedOrgans:
+      type: array
+      items:
+        $ref: '#/components/schemas/Model6'
+    Family2:
+      type: object
+      properties:
+        scientificNameWithoutAuthor:
+          type: string
+        scientificNameAuthorship:
+          type: string
+        scientificName:
+          type: string
+    Genus2:
+      type: object
+      properties:
+        scientificName:
+          type: string
+        family:
+          $ref: '#/components/schemas/Family2'
+        commonNames:
+          $ref: '#/components/schemas/CommonNames'
+    OtherResults:
+      type: object
+      properties:
+        genus:
+          $ref: '#/components/schemas/Model8'
+        family:
+          $ref: '#/components/schemas/Model11'
+    IdentificationResult:
+      type: object
+      properties:
+        query:
+          $ref: '#/components/schemas/Query'
+        language:
+          type: string
+        preferedReferential:
+          type: string
+        switchToProject:
+          type: string
+        bestMatch:
+          type: string
+        results:
+          $ref: '#/components/schemas/Results'
+        remainingIdentificationRequests:
+          type: number
+        version:
+          type: string
+        predictedOrgans:
+          $ref: '#/components/schemas/PredictedOrgans'
+        otherResults:
+          $ref: '#/components/schemas/OtherResults'
+    Identify:
+      type: object
+      properties:
+        count:
+          type: number
+        total:
+          type: number
+        remaining:
+          type: number
+x-original-swagger-version: '2.0'

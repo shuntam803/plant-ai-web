@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <title>植物画像認識デモ</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #f5f8f6;
+        margin: 0;
+        padding: 24px;
+        color: #123524;
+      }
+      header {
+        max-width: 720px;
+        margin: 0 auto 24px;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      }
+      form {
+        display: grid;
+        gap: 12px;
+      }
+      label {
+        font-weight: 600;
+      }
+      input,
+      select,
+      button {
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #c8d7cf;
+        font-size: 14px;
+      }
+      button {
+        background: #2d7a46;
+        color: #fff;
+        cursor: pointer;
+        border: none;
+        transition: background 0.2s ease;
+      }
+      button:hover {
+        background: #25653a;
+      }
+      .drop-zone {
+        border: 2px dashed #a8c4b3;
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        background: #f2f8f4;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+      .drop-zone.is-dragover {
+        border-color: #2d7a46;
+        background: #e6f3eb;
+      }
+      .drop-zone__hint {
+        font-size: 12px;
+        color: #6b8373;
+        margin-top: 8px;
+      }
+      .file-preview {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .file-preview.is-visible {
+        display: flex;
+      }
+      .file-preview img {
+        max-width: 240px;
+        border-radius: 10px;
+        border: 1px solid #d7e5dd;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+      .file-preview span {
+        font-size: 13px;
+        color: #2d7a46;
+      }
+      .provider-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 16px 0;
+      }
+      .provider-nav a {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #a8c4b3;
+        color: #2d7a46;
+        text-decoration: none;
+        font-size: 14px;
+        background: #f2f8f4;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      }
+      .provider-nav a:hover {
+        background: #e6f3eb;
+        border-color: #2d7a46;
+      }
+      .provider-nav a.is-active {
+        background: #2d7a46;
+        color: #fff;
+        border-color: #2d7a46;
+      }
+      .current-provider {
+        font-size: 13px;
+        color: #25653a;
+        margin-bottom: 16px;
+      }
+      .current-provider strong {
+        font-weight: 600;
+      }
+      .results-container {
+        opacity: 1;
+      }
+      .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .results-title {
+        font-size: 1.5rem;
+        font-weight: 300;
+        color: #2d5a27;
+      }
+      .results-subtitle {
+        font-size: 0.75rem;
+        color: #6b7280;
+        font-weight: 400;
+      }
+      .results-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      .export-group {
+        position: relative;
+      }
+      .export-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-radius: 8px;
+        border: 1px solid #2d5a27;
+        background: #fff;
+        color: #2d5a27;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .export-button:hover,
+      .export-button[aria-expanded="true"] {
+        background: #f2fce2;
+        border-color: #2d5a27;
+      }
+      .export-dropdown {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 200px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        padding: 6px 0;
+        display: none;
+        z-index: 10;
+        animation: dropdown-in 0.12s ease-out;
+      }
+      .export-dropdown.open {
+        display: block;
+      }
+      .export-option {
+        display: block;
+        width: 100%;
+        padding: 9px 16px;
+        font-size: 0.85rem;
+        text-align: left;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+      .export-option:hover {
+        background: #eef9e7;
+      }
+      .export-option::after {
+        content: attr(data-subtext);
+        display: block;
+        font-size: 0.7rem;
+        color: #6b7280;
+      }
+      .export-dropdown-title {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #374151;
+        padding: 6px 16px;
+      }
+      .export-dropdown-separator {
+        height: 1px;
+        margin: 4px 0;
+        background: #e5e7eb;
+      }
+      @keyframes dropdown-in {
+        from {
+          opacity: 0;
+          transform: translateY(-6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .action-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-radius: 8px;
+        border: 1px solid #2d5a27;
+        background: #fff;
+        color: #2d5a27;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .action-button:hover {
+        background: #f2fce2;
+      }
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .result-card {
+        border: 1px solid #c8d7cf;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: box-shadow 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .result-card:hover {
+        box-shadow: 0 6px 16px rgba(45, 90, 39, 0.15);
+      }
+      .result-image {
+        position: relative;
+        width: 100%;
+        padding-top: 75%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f5f8f6;
+        overflow: hidden;
+      }
+      .result-image img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 80%;
+        height: 80%;
+        object-fit: cover;
+        transform: translate(-50%, -50%);
+        border-radius: 8px;
+      }
+      .result-body {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+      .result-filename {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #111827;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .preview-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        color: #3b82f6;
+        border: none;
+        background: none;
+        cursor: pointer;
+        padding: 0;
+        height: 24px;
+      }
+      .preview-button svg {
+        width: 14px;
+        height: 14px;
+      }
+      .result-matches {
+        max-height: 150px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .result-matches::-webkit-scrollbar {
+        width: 4px;
+      }
+      .result-matches::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 999px;
+      }
+      .match-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+        color: #374151;
+        padding-bottom: 6px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .match-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+      .match-score {
+        color: #6b7280;
+        white-space: nowrap;
+        margin-left: 8px;
+      }
+      .result-meta {
+        font-size: 0.7rem;
+        color: #6b7280;
+      }
+      .history-item {
+        padding: 12px;
+        background: #fff;
+        border: 1px solid #e1eee5;
+        border-radius: 8px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .history-item:hover {
+        border-color: #2d5a27;
+        box-shadow: 0 4px 12px rgba(45, 90, 39, 0.12);
+      }
+      .history-grid {
+        display: grid;
+        gap: 12px;
+      }
+      .thumbnail {
+        width: 70px;
+        height: 70px;
+        border-radius: 8px;
+        border: 1px solid #d7e5dd;
+        object-fit: cover;
+      }
+      .history-content {
+        flex: 1;
+      }
+      .loader {
+        margin-top: 12px;
+        font-size: 14px;
+        color: #25653a;
+      }
+      footer {
+        text-align: center;
+        font-size: 12px;
+        color: #6b8373;
+        margin-top: 32px;
+      }
+      @media (max-width: 600px) {
+        body {
+          padding: 16px;
+        }
+        main {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>植物画像認識デモ</h1>
+      <p>画像をアップロードすると、サンプルデータを用いた推定結果を返す簡易デモです。</p>
+    </header>
+    <main>
+      <nav class="provider-nav">
+        <a href="/mock" data-provider="mock">Mock (ダミー)</a>
+        <a href="/google" data-provider="google">Google Cloud Vision</a>
+        <a href="/plantid" data-provider="plantid">Plant.id</a>
+        <a href="/plantnet" data-provider="plantnet">Pl@ntNet</a>
+        <a href="/combined" data-provider="all">All Providers</a>
+      </nav>
+      <p class="current-provider">現在のプロバイダ: <strong id="provider-label">-</strong></p>
+      <form id="upload-form">
+        <div>
+          <label for="file-input">画像ファイル</label>
+          <div id="drop-zone" class="drop-zone">
+            <p>ここに画像をドラッグ＆ドロップ</p>
+            <p class="drop-zone__hint">またはクリックしてファイルを選択</p>
+          </div>
+          <input type="file" id="file-input" name="file" accept="image/*" required hidden />
+          <div id="file-preview" class="file-preview"></div>
+        </div>
+        <div>
+          <label for="organ-select">部位</label>
+          <select id="organ-select" name="organ">
+            <option value="leaf">葉</option>
+            <option value="flower">花</option>
+            <option value="fruit">果実</option>
+            <option value="bark">樹皮</option>
+            <option value="auto" selected>自動判定</option>
+          </select>
+        </div>
+        <button type="submit">推定を実行</button>
+      </form>
+      <div id="feedback" class="loader"></div>
+      <section id="result"></section>
+      <section>
+        <h2>最近の推定履歴</h2>
+        <div id="history" class="history-grid"></div>
+      </section>
+    </main>
+    <footer>Pl@ntNet API と差し替え可能な設計を想定したMVPデモ</footer>
+    <script>
+      const providerMap = {
+        "/": null,
+        "": null,
+        "/mock": "mock",
+        "/google": "google",
+        "/plantid": "plantid",
+        "/plantnet": "plantnet",
+        "/combined": "all",
+      };
+      const providerLabels = {
+        mock: "Mock (ダミー)",
+        google: "Google Cloud Vision",
+        plantid: "Plant.id",
+        plantnet: "Pl@ntNet",
+        all: "All Providers",
+      };
+
+      const path = window.location.pathname.replace(/\/$/, "") || "/";
+      let currentProvider = Object.prototype.hasOwnProperty.call(providerMap, path)
+        ? providerMap[path]
+        : null;
+      let defaultProvider = "mock";
+
+      const providerLabelEl = document.getElementById("provider-label");
+      const form = document.getElementById("upload-form");
+      const feedbackEl = document.getElementById("feedback");
+      const resultEl = document.getElementById("result");
+      const historyEl = document.getElementById("history");
+      const dropZone = document.getElementById("drop-zone");
+      const fileInput = document.getElementById("file-input");
+      const filePreview = document.getElementById("file-preview");
+      const navLinks = Array.from(document.querySelectorAll(".provider-nav a"));
+      const state = {
+        results: [],
+      };
+      const wikiSummaryCache = new Map();
+
+      function toAbsoluteUrl(path) {
+        if (!path) return "";
+        try {
+          if (path.startsWith("http")) {
+            return path;
+          }
+          return new URL(path, window.location.origin).href;
+        } catch (error) {
+          return path;
+        }
+      }
+
+      function formatPercentage(score) {
+        if (typeof score !== "number" || Number.isNaN(score)) {
+          return "N/A";
+        }
+        return `${(score * 100).toFixed(2)}%`;
+      }
+
+      function escapeCsv(value) {
+        if (value == null) {
+          return "";
+        }
+        const text = String(value);
+        if (text.includes(",") || text.includes("\n") || text.includes("\"")) {
+          return `"${text.replace(/"/g, '""')}"`;
+        }
+        return text;
+      }
+
+      function escapeHtml(value) {
+        if (value == null) {
+          return "";
+        }
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      async function fetchWikiSummary(url) {
+        if (!url) {
+          return "N/A";
+        }
+        if (wikiSummaryCache.has(url)) {
+          return wikiSummaryCache.get(url);
+        }
+        const titleSegment = decodeURIComponent(url.split("/").pop() || "");
+        if (!titleSegment) {
+          wikiSummaryCache.set(url, "N/A");
+          return "N/A";
+        }
+        const endpoints = [
+          `https://ja.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titleSegment)}`,
+          `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titleSegment)}`,
+        ];
+        for (const endpoint of endpoints) {
+          try {
+            const res = await fetch(endpoint);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const summary = data.extract || data.description;
+            if (summary) {
+              wikiSummaryCache.set(url, summary);
+              return summary;
+            }
+          } catch (error) {
+            console.warn("Failed to fetch Wikipedia summary", error);
+          }
+        }
+        wikiSummaryCache.set(url, "N/A");
+        return "N/A";
+      }
+
+      const EXPORT_COLUMNS = [
+        "File Name",
+        "Image URL",
+        "First Match",
+        "First Match Probability",
+        "First Match Common Names",
+        "First Match Wiki Description",
+        "First Match Wiki URL",
+        "Second Match",
+        "Second Match Probability",
+        "Second Match Common Names",
+        "Second Match Wiki Description",
+        "Second Match Wiki URL",
+        "Third Match",
+        "Third Match Probability",
+        "Third Match Common Names",
+        "Third Match Wiki Description",
+        "Third Match Wiki URL",
+      ];
+
+      async function buildExportRows(results) {
+        const rows = [];
+        for (const entry of results) {
+          const relativePath = entry.imagePath || (entry.imagePaths && entry.imagePaths[0]) || "";
+          const absolutePath = relativePath
+            ? toAbsoluteUrl(relativePath.startsWith("/files/") ? relativePath : `/files/${relativePath}`)
+            : "";
+          const fileName = relativePath ? relativePath.split("/").pop() : "N/A";
+          const row = {
+            "File Name": fileName,
+            "Image URL": absolutePath,
+          };
+
+          for (let idx = 0; idx < 3; idx += 1) {
+            const prefix = ["First", "Second", "Third"][idx];
+            const candidate = entry.candidates && entry.candidates[idx] ? entry.candidates[idx] : {};
+            const commonNames = candidate.commonNames && candidate.commonNames.length
+              ? candidate.commonNames.join(", ")
+              : "N/A";
+            const wikiUrl = candidate.wikiUrl || "N/A";
+            const summary = wikiUrl !== "N/A" ? await fetchWikiSummary(candidate.wikiUrl) : "N/A";
+
+            row[`${prefix} Match`] = candidate.scientificName || "N/A";
+            row[`${prefix} Match Probability`] = formatPercentage(candidate.score);
+            row[`${prefix} Match Common Names`] = commonNames;
+            row[`${prefix} Match Wiki Description`] = summary;
+            row[`${prefix} Match Wiki URL`] = wikiUrl;
+          }
+
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      function downloadFile(content, mimeType, filename) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function updatePreview(file) {
+        if (!file) {
+          filePreview.classList.remove("is-visible");
+          filePreview.innerHTML = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const sizeLabel = `${Math.round(file.size / 1024)} KB`;
+          filePreview.innerHTML = `
+            <img src="${reader.result}" alt="preview" />
+            <span>${file.name}（${sizeLabel}）</span>
+          `;
+          filePreview.classList.add("is-visible");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function handleFiles(files) {
+        if (!files || !files.length) {
+          return;
+        }
+        const dt = new DataTransfer();
+        dt.items.add(files[0]);
+        fileInput.files = dt.files;
+        updatePreview(files[0]);
+      }
+
+      function setActiveProvider(provider) {
+        currentProvider = provider;
+        const label = providerLabels[provider] || provider || "-";
+        providerLabelEl.textContent = label;
+        navLinks.forEach((link) => {
+          const linkProvider = link.dataset.provider;
+          if (linkProvider === provider) {
+            link.classList.add("is-active");
+          } else {
+            link.classList.remove("is-active");
+          }
+        });
+      }
+
+      dropZone.addEventListener("click", () => fileInput.click());
+
+      dropZone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        dropZone.classList.add("is-dragover");
+      });
+
+      ["dragleave", "dragend"].forEach((type) => {
+        dropZone.addEventListener(type, () => dropZone.classList.remove("is-dragover"));
+      });
+
+      dropZone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        dropZone.classList.remove("is-dragover");
+        if (event.dataTransfer?.files?.length) {
+          handleFiles(event.dataTransfer.files);
+        }
+      });
+
+      fileInput.addEventListener("change", (event) => {
+        const [file] = event.target.files || [];
+        updatePreview(file);
+      });
+
+      function getResultRangeLabel(count) {
+        if (!count) {
+          return "(No results)";
+        }
+        return `(Showing 1-${count} of ${count})`;
+      }
+
+      function handlePreviewClick(event) {
+        const src = event.currentTarget.dataset.previewSrc;
+        if (src) {
+          window.open(src, "_blank");
+        }
+      }
+
+      async function handleExport(format = "json") {
+        if (!state.results.length) {
+          feedbackEl.textContent = "エクスポートできる結果がありません";
+          return;
+        }
+        const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+
+        if (format === "json") {
+          const payload = {
+            exportedAt: new Date().toISOString(),
+            provider: currentProvider,
+            results: state.results,
+          };
+          downloadFile(
+            JSON.stringify(payload, null, 2),
+            "application/json",
+            `plant-results-${timestamp}.json`,
+          );
+          feedbackEl.textContent = "JSON をエクスポートしました";
+          return;
+        }
+
+        const rows = await buildExportRows(state.results);
+
+        if (format === "csv") {
+          const csvLines = [EXPORT_COLUMNS.map(escapeCsv).join(",")];
+          rows.forEach((row) => {
+            csvLines.push(EXPORT_COLUMNS.map((col) => escapeCsv(row[col] || "")).join(","));
+          });
+          downloadFile(
+            csvLines.join("\n"),
+            "text/csv;charset=utf-8",
+            `plant-results-${timestamp}.csv`,
+          );
+          feedbackEl.textContent = "CSV をエクスポートしました";
+          return;
+        }
+
+        if (format === "xlsx") {
+          const headerHtml = EXPORT_COLUMNS.map((col) => `<th>${escapeHtml(col)}</th>`).join("");
+          const rowsHtml = rows
+            .map((row) => `<tr>${EXPORT_COLUMNS.map((col) => `<td>${escapeHtml(row[col] || "")}</td>`).join("")}</tr>`)
+            .join("");
+          const tableHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body><table>${headerHtml ? `<thead><tr>${headerHtml}</tr></thead>` : ""}<tbody>${rowsHtml}</tbody></table></body></html>`;
+          downloadFile(
+            tableHtml,
+            "application/vnd.ms-excel",
+            `plant-results-${timestamp}.xlsx`,
+          );
+          feedbackEl.textContent = "Excel をエクスポートしました";
+          return;
+        }
+
+        feedbackEl.textContent = "未対応の形式です";
+      }
+
+      function handleClearResults() {
+        state.results = [];
+        renderResults();
+      }
+
+      function renderResults() {
+        if (!state.results.length) {
+          resultEl.innerHTML = "";
+          return;
+        }
+
+        const cardsHtml = state.results
+          .map((entry) => {
+            const imagePath = entry.imagePath;
+            const imageSrc = imagePath ? `/files/${imagePath}` : "";
+            const fileName = imagePath ? imagePath.split("/").pop() : "画像";
+            const created = new Date(entry.createdAt).toLocaleString();
+            const providerName = providerLabels[entry.provider] || entry.provider;
+            const matches = entry.candidates
+              .map((candidate) => {
+                const score = typeof candidate.score === "number" ? `${(candidate.score * 100).toFixed(1)}%` : "-";
+                const common = (candidate.commonNames || []).join(", ");
+                const wikiLink = candidate.wikiUrl
+                  ? `<a href="${candidate.wikiUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-500 text-xs ml-2">Wikipedia</a>`
+                  : "";
+                const label = common
+                  ? `${candidate.scientificName} <span class="font-normal">(${common})</span>`
+                  : candidate.scientificName;
+                return `
+                  <div class="match-item">
+                    <div class="text-xs font-medium text-gray-700">${label || "-"}${wikiLink}</div>
+                    <div class="match-score">${score}</div>
+                  </div>
+                `;
+              })
+              .join("") || '<p class="text-xs text-gray-400">候補がありません</p>';
+
+            return `
+              <div class="result-card">
+                <div class="result-image">
+                  ${imageSrc ? `<img src="${imageSrc}" alt="${fileName}" />` : '<span class="text-xs text-gray-400">画像なし</span>'}
+                </div>
+                <div class="result-body">
+                  <p class="result-filename" title="${fileName}">${fileName}</p>
+                  <div class="flex items-center justify-center border-t border-gray-100 pt-2 mb-2">
+                    ${imageSrc ? `<button class="preview-button" data-preview-src="${imageSrc}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>プレビュー</button>` : ""}
+                  </div>
+                  <div class="space-y-2 flex-1">
+                    <p class="text-xs font-semibold text-[#2D5A27]">判定結果</p>
+                    <div class="result-matches">${matches}</div>
+                  </div>
+                  <div class="result-meta">
+                    <div>プロバイダ: ${providerName}</div>
+                    <div>推定日時: ${created}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        resultEl.innerHTML = `
+          <div class="results-container space-y-4">
+            <div class="results-header">
+              <h2 class="results-title">Results <span class="results-subtitle">${getResultRangeLabel(state.results.length)}</span></h2>
+              <div class="results-actions">
+                <div class="export-group">
+                  <button class="export-button" type="button" aria-haspopup="menu" aria-expanded="false" data-export-toggle>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" class="mr-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+                    Export
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="m6 9 6 6 6-6"></path></svg>
+                  </button>
+                  <div class="export-dropdown" role="menu">
+                    <div class="export-dropdown-title">Export Format</div>
+                    <div class="export-dropdown-separator"></div>
+                    <button class="export-option" data-export-format="xlsx" role="menuitem" data-subtext="Excel (.xlsx)">Excel (.xlsx)</button>
+                    <button class="export-option" data-export-format="csv" role="menuitem" data-subtext="Comma-separated values">CSV (.csv)</button>
+                    <button class="export-option" data-export-format="json" role="menuitem" data-subtext="Raw data in JSON">JSON (.json)</button>
+                  </div>
+                </div>
+                <button class="action-button" data-action="clear">Clear Results</button>
+              </div>
+            </div>
+            <div class="results-grid">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+
+        const previewButtons = resultEl.querySelectorAll(".preview-button");
+        previewButtons.forEach((btn) => btn.addEventListener("click", handlePreviewClick));
+
+        const exportToggle = resultEl.querySelector("[data-export-toggle]");
+        const exportDropdown = resultEl.querySelector(".export-dropdown");
+        if (exportToggle && exportDropdown) {
+          exportToggle.addEventListener("click", () => {
+            const expanded = exportToggle.getAttribute("aria-expanded") === "true";
+            const nextState = !expanded;
+            exportToggle.setAttribute("aria-expanded", String(nextState));
+            exportDropdown.classList.toggle("open", nextState);
+          });
+
+          document.addEventListener("click", (event) => {
+            if (!exportDropdown.contains(event.target) && event.target !== exportToggle) {
+              exportDropdown.classList.remove("open");
+              exportToggle.setAttribute("aria-expanded", "false");
+            }
+          });
+
+          const exportOptions = exportDropdown.querySelectorAll("[data-export-format]");
+          exportOptions.forEach((btn) => btn.addEventListener("click", (event) => {
+            const format = event.currentTarget.dataset.exportFormat;
+            exportDropdown.classList.remove("open");
+            exportToggle.setAttribute("aria-expanded", "false");
+            handleExport(format);
+          }));
+        }
+        const clearBtn = resultEl.querySelector('[data-action="clear"]');
+        if (clearBtn) {
+          clearBtn.addEventListener("click", handleClearResults);
+        }
+      }
+
+      async function refreshHistory() {
+        const url = currentProvider && currentProvider !== "all"
+          ? `/api/history?provider=${currentProvider}`
+          : "/api/history";
+        const res = await fetch(url);
+        const history = await res.json();
+        historyEl.innerHTML = "";
+        history.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "history-item";
+          card.dataset.resultId = item.resultId;
+          const thumb = item.imagePaths && item.imagePaths[0]
+            ? `<img src="/files/${item.imagePaths[0]}" alt="history thumbnail" class="thumbnail" />`
+            : "";
+          const providerName = providerLabels[item.provider] || item.provider;
+          const metaHtml = `
+            <div class="history-content">
+              <div><strong>推定日時:</strong> ${new Date(item.createdAt).toLocaleString()}</div>
+              <div><strong>候補件数:</strong> ${item.candidates.length}</div>
+              <div><strong>プロバイダ:</strong> ${providerName}</div>
+            </div>
+          `;
+          card.innerHTML = `${thumb}${metaHtml}`;
+          card.addEventListener("click", () => handleHistoryClick(item.resultId));
+          historyEl.appendChild(card);
+        });
+      }
+
+      function appendResult(result, imagePath) {
+        state.results = state.results.filter((entry) => entry.resultId !== result.resultId);
+        const resolvedPath = imagePath || (result.imagePaths && result.imagePaths[0]) || null;
+        state.results.unshift({
+          resultId: result.resultId,
+          createdAt: result.createdAt,
+          imagePath: resolvedPath,
+          provider: result.provider,
+          candidates: result.candidates || [],
+        });
+        if (state.results.length > 8) {
+          state.results.pop();
+        }
+        renderResults();
+      }
+
+      async function handleHistoryClick(resultId) {
+        try {
+          feedbackEl.textContent = "履歴をロード中...";
+          const res = await fetch(`/api/result/${resultId}`);
+          if (!res.ok) {
+            throw new Error("履歴の取得に失敗しました");
+          }
+          const detail = await res.json();
+          appendResult(detail, detail.imagePaths && detail.imagePaths[0]);
+          feedbackEl.textContent = "履歴を表示しました";
+        } catch (error) {
+          feedbackEl.textContent = error.message || "履歴の読み込みでエラーが発生しました";
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!currentProvider) {
+          feedbackEl.textContent = "プロバイダが選択されていません";
+          return;
+        }
+        if (!fileInput.files?.length) {
+          feedbackEl.textContent = "画像ファイルを選択してください";
+          return;
+        }
+        feedbackEl.textContent = "アップロード中...";
+
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+
+        try {
+          const uploadResponse = await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!uploadResponse.ok) {
+            throw new Error("アップロードに失敗しました");
+          }
+
+          const { imagePath } = await uploadResponse.json();
+          feedbackEl.textContent = "識別中...";
+
+          const requestPayload = {
+            imagePaths: [imagePath],
+            organs: [document.getElementById("organ-select").value],
+            region: "all",
+            locale: "ja",
+          };
+          if (currentProvider && currentProvider !== "all") {
+            requestPayload.provider = currentProvider;
+          }
+
+          if (currentProvider === "all") {
+            const identifyResponse = await fetch("/api/identify-all", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(requestPayload),
+            });
+
+            if (!identifyResponse.ok) {
+              throw new Error("識別に失敗しました");
+            }
+
+            const { results } = await identifyResponse.json();
+            results.forEach((item) => appendResult(item, item.imagePaths && item.imagePaths[0]));
+          } else {
+            const identifyResponse = await fetch("/api/identify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(requestPayload),
+            });
+
+            if (!identifyResponse.ok) {
+              throw new Error("識別に失敗しました");
+            }
+
+            const result = await identifyResponse.json();
+            appendResult(result, imagePath);
+          }
+          await refreshHistory();
+          feedbackEl.textContent = "完了しました";
+          form.reset();
+          updatePreview(null);
+        } catch (error) {
+          feedbackEl.textContent = error.message || "エラーが発生しました";
+        }
+      });
+
+      async function init() {
+        try {
+          const res = await fetch("/api/config");
+          if (res.ok) {
+            const cfg = await res.json();
+            defaultProvider = cfg.defaultProvider || defaultProvider;
+          }
+        } catch (error) {
+          console.warn("Failed to fetch config", error);
+        }
+        if (!currentProvider) {
+          currentProvider = defaultProvider;
+        }
+        setActiveProvider(currentProvider);
+        renderResults();
+        await refreshHistory();
+      }
+
+      init();
+    </script>
+
+  </body>
+</html>
