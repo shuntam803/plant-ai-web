@@ -1,0 +1,29 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+pyenv/
+venv/
+.venv/
+
+# Local data (regenerate as needed)
+uploads/
+logs/
+data/results.json
+
+# Environment / secrets
+.env
+!.env.example
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Python packaging
+*.egg-info/
+
+# Compiled front-end assets (none currently)
